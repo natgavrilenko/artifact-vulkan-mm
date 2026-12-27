@@ -1,0 +1,4 @@
+# The alloy/ subtree is a snapshot of KhronosGroup/Vulkan-MemoryModel, whose own
+# .gitattributes disables normalization: "test files have a mix of lf/crlf, and
+# that's a good thing, for testing, don't mess with it". Keep those bytes intact.
+* -text

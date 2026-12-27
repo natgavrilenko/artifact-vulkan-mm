@@ -1,0 +1,15 @@
+# Alloy harness scratch output
+alloy/*/build/
+alloy/*/*.class
+
+# Tool downloads (fetched by the Dockerfile or scripts/fetch-tools.sh)
+tools/
+org.alloytools.alloy.dist.jar
+
+# Dat3M output
+output/
+results/
+
+# Python
+__pycache__/
+*.pyc

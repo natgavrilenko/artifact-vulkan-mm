@@ -59,8 +59,8 @@ branch, and the Alloy 5.1.0 release jar, checked against its SHA-256.
 The Alloy side needs `g++`, GNU make, and a JRE:
 
 ```
-scripts/fetch-tools.sh                     # downloads the Alloy 5.1.0 jar into tools/
-scripts/run-alloy.sh
+curl -fLO https://github.com/AlloyTools/org.alloytools.alloy/releases/download/v5.1.0/org.alloytools.alloy.dist.jar
+ALLOY_JAR=$PWD/org.alloytools.alloy.dist.jar scripts/run-alloy.sh
 ```
 
 Each test's expected result is part of the test file, so the harness checks

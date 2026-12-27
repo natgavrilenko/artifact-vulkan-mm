@@ -14,7 +14,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 : "${ALLOY_JAR:=$root/tools/org.alloytools.alloy.dist.jar}"
 
 if [ ! -f "$ALLOY_JAR" ]; then
-    echo "Alloy jar not found at $ALLOY_JAR; set ALLOY_JAR or run scripts/fetch-tools.sh" >&2
+    echo "Alloy jar not found at $ALLOY_JAR; set ALLOY_JAR to the Alloy 5.1.0 jar" >&2
     exit 1
 fi
 

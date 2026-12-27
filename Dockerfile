@@ -16,10 +16,10 @@ FROM eclipse-temurin:25-jdk
 ARG DEBIAN_FRONTEND=noninteractive
 
 # --- pinned tool versions -----------------------------------------------
-# Dat3M branch vulkan-final, the revision the paper's results were produced with.
+# Dat3M master, pinned to a commit so the image is reproducible.
 ARG DAT3M_REPO=https://github.com/hernanponcedeleon/Dat3M.git
-ARG DAT3M_BRANCH=vulkan-final
-ARG DAT3M_COMMIT=3c014275b40f222f73a47564e438a412c9d510f5
+ARG DAT3M_BRANCH=master
+ARG DAT3M_COMMIT=7e30c3887323b8afec59ae4f19960901f86fce2d
 # Alloy 5.1.0, the release the Alloy harness is built against.
 ARG ALLOY_URL=https://github.com/AlloyTools/org.alloytools.alloy/releases/download/v5.1.0/org.alloytools.alloy.dist.jar
 ARG ALLOY_SHA256=a3b43e8ec9967947aea2d5101bd96b3c4eb0d81eb3dc9bba41cc9649349c690a
@@ -37,7 +37,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # --- Dat3M ---------------------------------------------------------------
 # JVM mode: no GraalVM, so dartagnan runs as dartagnan.jar rather than a
-# native binary.  -DskipTests skips Dat3M's own unit tests, not ours.
+# native binary. -DskipTests skips Dat3M's own unit tests, not ours.
 WORKDIR /opt
 RUN git clone --single-branch --branch ${DAT3M_BRANCH} ${DAT3M_REPO} Dat3M \
     && cd Dat3M \

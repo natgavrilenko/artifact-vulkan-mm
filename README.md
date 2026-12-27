@@ -47,9 +47,24 @@ docker build -t vulkan-artifact .
 docker run --rm -it vulkan-artifact
 
 # inside the container
-scripts/run-alloy.sh          # both Alloy models over their litmus suites
-python3 scripts/run-dat3m.py  # the paper's examples on both CAT models
+scripts/run-alloy.sh --tier paper          # the paper's examples, both Alloy models
+python3 scripts/run-dat3m.py --tier paper  # the paper's examples, both CAT models
 ```
+
+Both runners take a `--tier`, because the corpus ranges from the paper's two
+dozen examples to several hundred tests:
+
+| tier | Alloy | Dat3M |
+|---|---|---|
+| `paper` | the 24 `tests/_figure-*.test` | the 24 `litmus/figure-*.litmus` |
+| `khronos` | — | the official suite, `litmus/VULKAN/KhronosGroup` in Dat3M |
+| `full` | the whole suite of each tree, upstream Khronos tests included | every Vulkan litmus test in Dat3M, `litmus/VULKAN` |
+
+The `paper` tier takes minutes.  The `full` tier runs 630 tests against four
+model files under two properties, so budget hours and raise `--jobs`, which
+defaults to one Dartagnan per core.  On the Alloy side `full` is the default and
+matches what each tree's `make runtests` does, which in the proposed tree
+excludes the `asserts` target, as upstream has it.
 
 The Docker image pins both tools: Dat3M at a fixed commit of its `vulkan-final`
 branch, and the Alloy 5.1.0 release jar, checked against its SHA-256.
@@ -71,18 +86,33 @@ The CAT side needs a Dat3M build; see its README for the prerequisites (JDK 25,
 Maven, Z3 via JavaSMT).  Then:
 
 ```
-DAT3M_HOME=/path/to/Dat3M python3 scripts/run-dat3m.py
+DAT3M_HOME=/path/to/Dat3M python3 scripts/run-dat3m.py --tier paper
 ```
 
-This runs every example against all four model files under both verification
-properties and writes `results/dat3m.csv`.  The two properties answer the two
-kinds of claim the paper makes:
+This runs every selected test against all four model files under both
+verification properties.  The two properties answer the two kinds of claim the
+paper makes:
 
 * `--property=program_spec` — the test's `exists` clause is a reachability
   specification, so `PASS` means the weak behaviour is **allowed** and `FAIL`
   means it is **forbidden**.
 * `--property=cat_spec` — checks the `racy` flag of the CAT model, so `FAIL`
   means the program has a **data race** and `PASS` that it is race-free.
+
+Each run writes `results/dat3m-<tier>.csv` with every verdict, and
+`results/report-<tier>.md` with two comparisons:
+
+* **the original model against Dat3M's own expected results**, taken from the
+  `VULKAN-{Assertions,Races}{,-Chains}-expected.csv` files in the Dat3M
+  checkout, honouring its `dartagnan-skip.csv`.  Nothing here is authored by
+  this artifact, so a mismatch points at the setup or at a change upstream
+  rather than at the paper.  The `paper` tier has no such expectations, since
+  those tests are not Dat3M's.
+* **the original model against the proposed one**, per chains setting.  This is
+  the paper's claim: the revision changes the verdict on the reported anomalies
+  and leaves the rest of the suite alone.  The report lists every test whose
+  verdict differs, so no second table of expected results has to be maintained
+  for the proposed model.
 
 ## The paper's examples
 

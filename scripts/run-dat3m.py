@@ -55,6 +55,10 @@ def run(jar, model, test, prop, timeout):
         "--target=vulkan",
         f"--property={prop}",
         "--method=assume",
+        # Dartagnan resolves `include` against $DAT3M_HOME/cat by default, and only
+        # warns when the included file is missing, so without this the models load
+        # without their shared definitions and fail later on undefined relations.
+        f"--cat.include={ROOT / 'cat'}",
     ]
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)

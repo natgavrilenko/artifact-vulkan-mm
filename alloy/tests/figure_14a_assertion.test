@@ -1,0 +1,19 @@
+NEWWG
+NEWSG
+NEWTHREAD
+ld.atom.acq.scopeqf.sc1.semsc0.semsc1 a = 1
+st.atom.rel.scopeqf.sc2.semsc0.semsc2 b = 1
+NEWWG
+NEWSG
+NEWTHREAD
+ld.atom.acq.scopeqf.sc2.semsc0.semsc2 b = 1
+st.atom.rel.scopeqf.sc1.semsc0.semsc1 a = 1
+
+NOSOLUTION ORIGINAL CHAINS consistent[X]
+NOSOLUTION ORIGINAL NOCHAINS consistent[X]
+
+SATISFIABLE PROPOSED CHAINS consistent[X] && #dr=0
+SATISFIABLE PROPOSED NOCHAINS consistent[X] && #dr=0
+
+NOSOLUTION PROPOSED CHAINS consistent[X] && #dr>0
+NOSOLUTION PROPOSED NOCHAINS consistent[X] && #dr>0

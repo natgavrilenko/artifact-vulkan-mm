@@ -1,0 +1,12 @@
+# Alloy harness scratch output
+alloy/build/
+
+# Third-party libraries
+third-party/
+
+# Report output
+output/
+
+# Python
+__pycache__/
+*.pyc

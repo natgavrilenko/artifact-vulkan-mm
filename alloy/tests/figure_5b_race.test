@@ -1,0 +1,24 @@
+NEWWG
+NEWSG
+NEWTHREAD
+membar.rel.scopeqf.semsc0.semsc1
+st.atom.scopeqf.sc0 a = 1
+membar.rel.scopeqf.semsc1
+st.atom.scopeqf.sc1 b = 1
+NEWWG
+NEWSG
+NEWTHREAD
+ld.atom.scopeqf.sc1 b = 1
+membar.acq.scopeqf.semsc1
+ld.atom.scopeqf.sc0 a
+membar.acq.scopeqf.semsc0.semsc1
+
+SATISFIABLE ORIGINAL CHAINS consistent[X] && #dr=0
+SATISFIABLE ORIGINAL NOCHAINS consistent[X] && #dr=0
+SATISFIABLE PROPOSED CHAINS consistent[X] && #dr=0
+SATISFIABLE PROPOSED NOCHAINS consistent[X] && #dr=0
+
+NOSOLUTION ORIGINAL CHAINS consistent[X] && #dr>0
+NOSOLUTION ORIGINAL NOCHAINS consistent[X] && #dr>0
+NOSOLUTION PROPOSED CHAINS consistent[X] && #dr>0
+NOSOLUTION PROPOSED NOCHAINS consistent[X] && #dr>0

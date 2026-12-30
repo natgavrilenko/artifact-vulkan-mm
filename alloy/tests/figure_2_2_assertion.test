@@ -1,0 +1,15 @@
+NEWWG
+NEWSG
+NEWTHREAD
+st.nonpriv.sc0 a = 1
+st.atom.rel.scopeqf.sc0.semsc0.semav b = 1
+NEWWG
+NEWSG
+NEWTHREAD
+ld.atom.acq.scopeqf.sc0.semsc0.semvis b = 1
+ld.nonpriv.sc0 a = 0
+
+NOSOLUTION ORIGINAL CHAINS consistent[X]
+NOSOLUTION ORIGINAL NOCHAINS consistent[X]
+NOSOLUTION PROPOSED CHAINS consistent[X]
+NOSOLUTION PROPOSED NOCHAINS consistent[X]

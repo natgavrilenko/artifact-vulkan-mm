@@ -1,0 +1,186 @@
+// Original Vulkan Memory Model
+// Common definitions
+
+// This file contains common definitions for both model versions,
+// with and without availability-visibility chains.
+// A model must define the chains relation before including this file.
+
+// Modified from the original Dat3M Vulkan memory model
+// https://github.com/hernanponcedeleon/Dat3M/blob/master/cat/vulkan-common.cat.
+// This model is semantically identical to the Dat3M model. The relation
+// definitions have been slightly reformulated for presentation in the paper.
+
+// Tags:
+// IW, W, R: initial write, write, read
+// F: fence or control barrier with memory semantics
+// ATOM: atomic memory access
+// RMW: atomic read-modify-write
+// ACQ, REL: acquire, release memory order
+// SC0, SC1, SC2, SC3: storage class 0, 1, 2, 3
+// SEMSC0, SEMSC1, SEMSC2, SEMSC3: storage class semantics 0, 1, 2, 3
+// NONPRIV: non-private memory accesses
+// SG, WG, QF, DV: subgroup, workgroup, queue family, device scopes
+// SEMAV, SEMVIS: availability, visibility semantics
+// AVDEVICE, VISDEVICE: availability, visibility operations issued by host
+
+// Base relations:
+// id: identity relation
+// po: program order
+// int: internal (events in the same thread)
+// ext: external (events in different threads)
+// rmw: same atomic read-modify-write instruction, relates read-to-write
+// co, rf, fr: coherence order, read-from, from-read
+// loc: same location
+// vloc: same variable (same reference sref in Alloy)
+// syncbar: same dynamic instance of a control barrier
+// ssg: same subgroup
+// swg: same workgroup
+// sqf: same queue family
+// ssw: system-synchronizes-with
+
+(* Tags *)
+
+// Make scope tags cumulative
+let QF = QF | DV
+let WG = WG | QF
+let SG = SG | WG
+
+// Combination of storage classes
+// Exactly one per memory access, so combinations are unions
+let SC01 = SC0 | SC1
+let SC02 = SC0 | SC2
+let SC03 = SC0 | SC3
+let SC12 = SC1 | SC2
+let SC13 = SC1 | SC3
+let SC23 = SC2 | SC3
+let SC012 = SC01 | SC2
+let SC013 = SC01 | SC3
+let SC023 = SC02 | SC3
+let SC123 = SC12 | SC3
+let SC0123 = SC012 | SC3
+
+// Combination of storage class semantics
+// Possibly multiple per instruction, so combinations are intersections
+let SEMSC01 = SEMSC0 & SEMSC1
+let SEMSC02 = SEMSC0 & SEMSC2
+let SEMSC03 = SEMSC0 & SEMSC3
+let SEMSC12 = SEMSC1 & SEMSC2
+let SEMSC13 = SEMSC1 & SEMSC3
+let SEMSC23 = SEMSC2 & SEMSC3
+let SEMSC012 = SEMSC01 & SEMSC2
+let SEMSC013 = SEMSC01 & SEMSC3
+let SEMSC023 = SEMSC02 & SEMSC3
+let SEMSC123 = SEMSC12 & SEMSC3
+let SEMSC0123 = SEMSC012 & SEMSC3
+
+(* Relations *)
+
+// Restrict vloc to same-location accesses
+let vloc = vloc & loc
+
+// Mapping storage classes to storage class semantics
+let sc2sem = (SC0 * SEMSC0) | (SC1 * SEMSC1) | (SC2 * SEMSC2) | (SC3 * SEMSC3)
+let sem2sc = (SEMSC0 * SC0) | (SEMSC1 * SC1) | (SEMSC2 * SC2) | (SEMSC3 * SC3)
+
+// Auxiliary relations for atomics and scope inclusion
+let inscope = (ssg & (SG * SG)) | (swg & (WG * WG)) | (sqf & (QF * QF)) | (DV * DV)
+let mutordatom = (vloc & inscope & (ATOM * ATOM)) \ id
+let asmo = co & mutordatom
+
+// Synchronizes-with is semantically the same as in the Dat3M model,
+// rewritten here in a more compact way
+let rs = [W & ATOM]; ((asmo \ (asmo; asmo+)); [RMW])*
+let swra = [REL]; ([F]; (po & sem2sc))?; rs; (rf & mutordatom); ((po & sc2sem); [F])?; [ACQ]
+let swbar = [REL & F]; po?; ((syncbar & inscope) \ id); po?; [ACQ & F]
+let sw = inscope & (swra | swbar)
+
+// Inter-thread-happens-before
+let ithb(SC, SEMSC) = (ssw |
+    ([SEMSC]; sw; [SEMSC]) |
+    ([SC | SEMSC]; po; [REL & SEMSC]) |
+    ([ACQ & SEMSC]; po; [SC | SEMSC]))+
+
+let ithb0 = ithb(SC0, SEMSC0)
+let ithb1 = ithb(SC1, SEMSC1)
+let ithb2 = ithb(SC2, SEMSC2)
+let ithb3 = ithb(SC3, SEMSC3)
+let ithb01 = ithb(SC01, SEMSC01)
+let ithb02 = ithb(SC02, SEMSC02)
+let ithb03 = ithb(SC03, SEMSC03)
+let ithb12 = ithb(SC12, SEMSC12)
+let ithb13 = ithb(SC13, SEMSC13)
+let ithb23 = ithb(SC23, SEMSC23)
+let ithb012 = ithb(SC012, SEMSC012)
+let ithb013 = ithb(SC013, SEMSC013)
+let ithb023 = ithb(SC023, SEMSC023)
+let ithb123 = ithb(SC123, SEMSC123)
+let ithb0123 = ithb(SC0123, SEMSC0123)
+
+// Happens-before
+let hb = po |
+    ithb0 | ithb1 | ithb2 | ithb3 |
+    ithb01 | ithb02 | ithb03 | ithb12 | ithb13 | ithb23 |
+    ithb012 | ithb013 | ithb023 | ithb123 | ithb0123
+
+// Auxiliary relations for availability-visibility chains
+let avvisinc = ([SG]; vloc) | (vloc; [SG]) | (sc2sem; [SEMAV]) | ([SEMVIS]; sem2sc)
+let apo = po? & avvisinc
+let ahb = hb & avvisinc
+
+// Availability chains
+let avsg = [SG & (W | SEMAV)]
+let avwg = (chains & (avsg; (ssg & ahb))?); [WG & (W | SEMAV)]
+let avqf = (chains & ((avsg; (ssg & ahb))?; (avwg; (swg & ahb))?)); [QF & (W | SEMAV)]
+let avdv = (chains & ((avsg; (ssg & ahb))?; (avwg; (swg & ahb))?; (avqf; (sqf & ahb))?)); [DV & (W | SEMAV)]
+
+// Visibility chains
+let vissg = [SG & (R | SEMVIS)]
+let viswg = [WG & (R | SEMVIS)]; (chains & (((ssg & ahb); vissg)?))
+let visqf = [QF & (R | SEMVIS)]; (chains & (((swg & ahb); viswg)?; ((ssg & ahb); vissg)?))
+let visdv = [DV & (R | SEMVIS)]; (chains & (((sqf & ahb); visqf)?; ((swg & ahb); viswg)?; ((ssg & ahb); vissg)?))
+
+(* Location order *)
+
+let locord = loc & (
+    ([R]; ssw+; [R | W]) |
+    ([W]; hb; [AVDEVICE]; hb; [W]) |
+    ([W]; hb; [AVDEVICE]; hb; [VISDEVICE]; hb; [R]) |
+    ([R & NONPRIV]; hb; [(R | W) & NONPRIV]) |
+    vloc & ((hb & int) |
+        ([W & NONPRIV]; apo; avsg; (hb & ssg); [W & NONPRIV]) |
+        ([W & NONPRIV]; apo; avwg; (hb & swg); [W & NONPRIV]) |
+        ([W & NONPRIV]; apo; avqf; (hb & sqf); [W & NONPRIV]) |
+        ([W & NONPRIV]; apo; avdv; hb; [W & NONPRIV]) |
+        ([W & NONPRIV]; apo; avsg; (hb & ssg); vissg; apo; [R & NONPRIV]) |
+        ([W & NONPRIV]; apo; avwg; (hb & swg); viswg; apo; [R & NONPRIV]) |
+        ([W & NONPRIV]; apo; avqf; (hb & sqf); visqf; apo; [R & NONPRIV]) |
+        ([W & NONPRIV]; apo; avdv; hb; visdv; apo; [R & NONPRIV])))
+
+// From-read, derived from asmo and location order instead of co
+let fr = rf^-1; (asmo | ((W * W) & locord) | ((IW * (W \ IW)) & loc))
+
+(* Constraints *)
+
+// Mutually ordered atomic writes must be ordered by asmo in either direction,
+// a translation of the Alloy constraint rai[asmo] = (W -> W) & mutordatom.
+// The opposite direction, empty asmo \ ((W * W) & mutordatom),
+// follows from the asmo definition let asmo = co & mutordatom.
+empty ((W * W) & mutordatom) \ asmo \ asmo^-1 as consistent-asmo
+
+// Enforcing a strict partial order for asmo (transitive and irreflexive).
+// Here we enforce transitivity, while irreflexivity follows from the consistency-cycle constraint.
+empty (asmo; asmo) \ asmo as consistent-asmo-transitive
+
+// Enforcing co from initial writes to other stores,
+// required for assertions on final states.
+empty (loc & (IW * (W \ IW))) \ co as consistent-co-init
+
+empty rmw & ((fr & ext); (asmo & ext)) as atomic
+acyclic (locord | rf | fr | asmo) as consistency-cycle
+empty (rf; ([R \ ATOM])) & (([W]; locord); ([W]; locord)+) as consistency-rf
+
+(* Data race *)
+
+let ord = mutordatom | locord | locord^-1
+let dr = loc \ id \ ord \ (R * R) \ (IW * _) \ (_ * IW)
+flag ~empty dr as racy

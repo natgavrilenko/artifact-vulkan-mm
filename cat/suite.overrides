@@ -1,0 +1,47 @@
+// Overrides of the expected results in the Dat3M Vulkan litmus test suite,
+// where they differ from the original model, as described in Section 5.
+// These results are automatically fetched by scripts/run_cat_suite.py.
+//
+//   <path under litmus/VULKAN> <property> <variant> <original> -> <proposed>
+//     property: races | assertions
+//     variant:  chains | nochains
+//
+// In the Dat3M suite the models diverge on seven tests.
+
+// Semantics-to-semantics ordering
+// The semantics of an access no longer order it when its storage class differs,
+// so a previously unreachable state becomes reachable in both tests: atomwrongsc
+// reaches its exists condition, and storage-class-6 violates its forall
+// condition. In atomwrongsc one of the accesses is non-atomic, so the program
+// also becomes racy.
+KhronosGroup/atomwrongsc.litmus         races      nochains PASS -> FAIL
+KhronosGroup/atomwrongsc.litmus         races      chains   PASS -> FAIL
+KhronosGroup/atomwrongsc.litmus         assertions nochains FAIL -> PASS
+KhronosGroup/atomwrongsc.litmus         assertions chains   FAIL -> PASS
+Manual/storage-class-6.litmus           assertions nochains PASS -> FAIL
+Manual/storage-class-6.litmus           assertions chains   PASS -> FAIL
+
+// Availability-visibility chains bridging different storage classes
+// The proposed model forbids bridging, so a program that was race-free under
+// the original model becomes racy and the previously unreachable state becomes
+// reachable. Only the variant with chains changes: without chains, the original
+// model already gives the same result.
+KhronosGroup/mp3transitive4.litmus      races      chains   PASS -> FAIL
+KhronosGroup/mp3transitive4.litmus      assertions chains   FAIL -> PASS
+
+// Spurious data race on mixed accesses
+// The proposed model orders the atomic store before the non-atomic load, so the
+// program is no longer racy.
+KhronosGroup/test16.litmus              races      nochains FAIL -> PASS
+KhronosGroup/test16.litmus              races      chains   FAIL -> PASS
+
+// Values observable in racy executions
+// These tests are racy under both models, and only the outcome of the racy
+// program changes. The proposed model permits communication cycles in racy
+// executions, where the original model forbids them.
+Manual/CoWW-RR.litmus                   assertions nochains FAIL -> PASS
+Manual/CoWW-RR.litmus                   assertions chains   FAIL -> PASS
+Manual/asmo-mixed-atomicity-read.litmus assertions nochains FAIL -> PASS
+Manual/asmo-mixed-atomicity-read.litmus assertions chains   FAIL -> PASS
+Manual/asmo-mixed-scope-read.litmus     assertions nochains FAIL -> PASS
+Manual/asmo-mixed-scope-read.litmus     assertions chains   FAIL -> PASS

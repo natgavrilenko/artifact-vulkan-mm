@@ -1,0 +1,40 @@
+// Overrides of the expected results in the Khronos Alloy litmus test suite,
+// where they differ from the original model, as described in Section 5.
+// These results are automatically fetched by scripts/run_alloy_suite.py.
+//
+//   <test file name>  <original model expectation>
+//                  -> <proposed model expectation>
+//
+// An expectation carrying the NOCHAINS keyword applies to the variant without
+// availability-visibility chains; every other expectation applies to the
+// variant with chains.
+//
+// In the Alloy suite the models diverge on three tests; the remaining four of
+// the seven tests reported in Section 5 exist only in the Dat3M suite.
+
+// Semantics-to-semantics ordering
+// The semantics of an access no longer order it when its storage class differs,
+// so a previously unreachable state becomes reachable. Because one of the
+// accesses is non-atomic, the program also becomes racy.
+atomwrongsc.test     SATISFIABLE consistent[X] && #dr=0
+                  -> NOSOLUTION consistent[X] && #dr=0
+atomwrongsc.test     NOSOLUTION consistent[X] && #dr>0
+                  -> SATISFIABLE consistent[X] && #dr>0
+
+// Availability-visibility chains bridging different storage classes
+// The proposed model forbids bridging, so a program that was race-free under
+// the original model becomes racy and the previously unreachable state becomes
+// reachable. Only the expectations for the variant with chains change: without
+// chains, the original model already gives the same result.
+mp3transitive4.test  SATISFIABLE consistent[X] && #dr=0
+                  -> NOSOLUTION consistent[X] && #dr=0
+mp3transitive4.test  NOSOLUTION consistent[X] && #dr>0
+                  -> SATISFIABLE consistent[X] && #dr>0
+
+// Spurious data race on mixed accesses
+// The proposed model orders the atomic store before the non-atomic load, so the
+// program is no longer racy.
+test16.test          NOSOLUTION consistent[X] && #dr=0
+                  -> SATISFIABLE consistent[X] && #dr=0
+test16.test          SATISFIABLE consistent[X] && #dr>0
+                  -> NOSOLUTION consistent[X] && #dr>0

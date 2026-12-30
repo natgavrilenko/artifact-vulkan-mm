@@ -1,0 +1,6 @@
+VULKAN
+// Proposed Vulkan Memory Model
+// For architectures without availability-visibility chains
+
+let chains = id
+include "vulkan_proposed_common.cat"

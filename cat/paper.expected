@@ -1,0 +1,131 @@
+// Expected results for scripts/run_cat_paper.py. These results match the
+// verdicts presented in the paper.
+//
+// Each entry has the format:
+//   <figure> <original|proposed> <chains|nochains> <ALLOWED|FORBIDDEN> <SAFE|RACE>
+//
+// ALLOWED means the outcome is reachable, and FORBIDDEN means it is not.
+// SAFE means all executions matching the filter are race-free, and RACE means
+// at least one such execution is racy.
+//
+// Blank lines and lines starting with "//" are ignored.
+
+figure_1a   original nochains FORBIDDEN SAFE
+figure_1a   original chains   FORBIDDEN SAFE
+figure_1a   proposed nochains FORBIDDEN SAFE
+figure_1a   proposed chains   FORBIDDEN SAFE
+
+figure_1b   original nochains ALLOWED   RACE
+figure_1b   original chains   ALLOWED   RACE
+figure_1b   proposed nochains ALLOWED   RACE
+figure_1b   proposed chains   ALLOWED   RACE
+
+figure_1c   original nochains FORBIDDEN SAFE
+figure_1c   original chains   FORBIDDEN SAFE
+figure_1c   proposed nochains FORBIDDEN SAFE
+figure_1c   proposed chains   FORBIDDEN SAFE
+
+figure_2_1  original nochains ALLOWED   RACE
+figure_2_1  original chains   ALLOWED   RACE
+figure_2_1  proposed nochains ALLOWED   RACE
+figure_2_1  proposed chains   ALLOWED   RACE
+
+figure_2_2  original nochains FORBIDDEN SAFE
+figure_2_2  original chains   FORBIDDEN SAFE
+figure_2_2  proposed nochains FORBIDDEN SAFE
+figure_2_2  proposed chains   FORBIDDEN SAFE
+
+figure_3    original nochains ALLOWED   RACE
+figure_3    original chains   FORBIDDEN SAFE
+figure_3    proposed nochains ALLOWED   RACE
+figure_3    proposed chains   FORBIDDEN SAFE
+
+figure_5a   original nochains FORBIDDEN SAFE
+figure_5a   original chains   FORBIDDEN SAFE
+figure_5a   proposed nochains ALLOWED   SAFE
+figure_5a   proposed chains   ALLOWED   SAFE
+
+figure_5b   original nochains ALLOWED   SAFE
+figure_5b   original chains   ALLOWED   SAFE
+figure_5b   proposed nochains ALLOWED   SAFE
+figure_5b   proposed chains   ALLOWED   SAFE
+
+figure_6_1  original nochains ALLOWED   RACE
+figure_6_1  original chains   ALLOWED   RACE
+figure_6_1  proposed nochains ALLOWED   RACE
+figure_6_1  proposed chains   ALLOWED   RACE
+
+figure_6_2  original nochains FORBIDDEN SAFE
+figure_6_2  original chains   FORBIDDEN SAFE
+figure_6_2  proposed nochains ALLOWED   RACE
+figure_6_2  proposed chains   ALLOWED   RACE
+
+figure_7    original nochains FORBIDDEN RACE
+figure_7    original chains   FORBIDDEN RACE
+figure_7    proposed nochains FORBIDDEN SAFE
+figure_7    proposed chains   FORBIDDEN SAFE
+
+figure_8    original nochains ALLOWED   RACE
+figure_8    original chains   ALLOWED   RACE
+figure_8    proposed nochains ALLOWED   SAFE
+figure_8    proposed chains   ALLOWED   SAFE
+
+figure_9    original nochains ALLOWED   RACE
+figure_9    original chains   ALLOWED   RACE
+figure_9    proposed nochains ALLOWED   RACE
+figure_9    proposed chains   FORBIDDEN SAFE
+
+figure_10   original nochains ALLOWED   RACE
+figure_10   original chains   FORBIDDEN SAFE
+figure_10   proposed nochains ALLOWED   RACE
+figure_10   proposed chains   ALLOWED   RACE
+
+figure_12   original nochains FORBIDDEN SAFE
+figure_12   original chains   FORBIDDEN SAFE
+figure_12   proposed nochains FORBIDDEN SAFE
+figure_12   proposed chains   FORBIDDEN SAFE
+
+figure_14a  original nochains FORBIDDEN SAFE
+figure_14a  original chains   FORBIDDEN SAFE
+figure_14a  proposed nochains ALLOWED   SAFE
+figure_14a  proposed chains   ALLOWED   SAFE
+
+figure_14b  original nochains ALLOWED   SAFE
+figure_14b  original chains   ALLOWED   SAFE
+figure_14b  proposed nochains ALLOWED   SAFE
+figure_14b  proposed chains   ALLOWED   SAFE
+
+figure_15_1 original nochains ALLOWED   RACE
+figure_15_1 original chains   ALLOWED   RACE
+figure_15_1 proposed nochains ALLOWED   RACE
+figure_15_1 proposed chains   ALLOWED   RACE
+
+figure_15_2 original nochains ALLOWED   RACE
+figure_15_2 original chains   FORBIDDEN SAFE
+figure_15_2 proposed nochains ALLOWED   RACE
+figure_15_2 proposed chains   ALLOWED   RACE
+
+figure_15_3 original nochains ALLOWED   RACE
+figure_15_3 original chains   ALLOWED   RACE
+figure_15_3 proposed nochains ALLOWED   RACE
+figure_15_3 proposed chains   ALLOWED   RACE
+
+figure_15_4 original nochains ALLOWED   RACE
+figure_15_4 original chains   FORBIDDEN SAFE
+figure_15_4 proposed nochains ALLOWED   RACE
+figure_15_4 proposed chains   ALLOWED   RACE
+
+figure_16   original nochains FORBIDDEN RACE
+figure_16   original chains   FORBIDDEN RACE
+figure_16   proposed nochains FORBIDDEN SAFE
+figure_16   proposed chains   FORBIDDEN SAFE
+
+figure_17_1 original nochains ALLOWED   RACE
+figure_17_1 original chains   ALLOWED   RACE
+figure_17_1 proposed nochains ALLOWED   RACE
+figure_17_1 proposed chains   ALLOWED   RACE
+
+figure_17_2 original nochains ALLOWED   RACE
+figure_17_2 original chains   FORBIDDEN SAFE
+figure_17_2 proposed nochains ALLOWED   RACE
+figure_17_2 proposed chains   ALLOWED   RACE
